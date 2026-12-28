@@ -1,0 +1,49 @@
+@import "tailwindcss";
+
+/* Tema enterprise: palet aksen lama (amber) dipetakan ke biru korporat */
+@theme {
+  --color-amber-50:#eff6ff; --color-amber-100:#dbeafe; --color-amber-200:#bfdbfe; --color-amber-300:#93c5fd;
+  --color-amber-400:#60a5fa; --color-amber-500:#2563eb; --color-amber-600:#1d4ed8; --color-amber-700:#1e40af;
+  --color-amber-800:#1e3a8a; --color-amber-900:#172554;
+}
+body{margin:0;background:#f5f7fa;color:#0f172a;font-family:Inter,"Segoe UI",system-ui,sans-serif;font-size:14px}
+.app{display:flex;height:100dvh;overflow:hidden}
+.side{width:240px;flex:none;display:flex;flex-direction:column;background:#0b1f3a;color:#cbd5e1;padding:14px 10px;gap:10px}
+.side button{cursor:pointer;text-align:left}
+.brand{display:flex;gap:10px;align-items:center;color:#fff}.brand img{width:34px;height:34px;object-fit:contain}
+.side small{display:block;font-size:11px;color:#94a3b8}
+.side-search{display:flex;justify-content:space-between;border:1px solid #27405f;border-radius:6px;padding:7px 10px}
+.side nav{flex:1;overflow:auto}
+.side h6{margin:12px 8px 4px;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:#64748b}
+.side nav button{display:flex;justify-content:space-between;width:100%;padding:7px 10px;border-radius:6px}
+.side nav button:hover{background:#132c4f}.side nav button.on{background:#1d4ed8;color:#fff;font-weight:600}
+.side em{font-style:normal;background:#dc2626;color:#fff;border-radius:9px;padding:0 6px;font-size:11px}
+.me{display:flex;justify-content:space-between;align-items:center;border-top:1px solid #1e3656;padding-top:10px}
+.main{flex:1;min-width:0;display:flex;flex-direction:column}
+.top{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;background:#fff;border-bottom:1px solid #e2e8f0;padding:12px 24px}
+.top h2{margin:0;font-size:17px;font-weight:650}
+.top button{padding:5px 12px;border-radius:6px;cursor:pointer;color:#475569}.top button.on{background:#dbeafe;color:#1e40af;font-weight:600}
+.content{flex:1;overflow:auto;padding:20px 24px}
+.content>div>h2:first-child{display:none}
+.content thead th{position:sticky;top:0;background:#f1f5f9;color:#475569;font-size:11px;text-transform:uppercase;letter-spacing:.04em;z-index:1}
+.content tbody tr:hover{background:#f8fafc}
+.content table{font-variant-numeric:tabular-nums}
+input:not([type=checkbox]):not([type=radio]):focus,select:focus,textarea:focus{outline:2px solid #2563eb;outline-offset:-1px}
+button:disabled{opacity:.5;cursor:not-allowed}
+.overlay{position:fixed;inset:0;z-index:50;background:#0f172a80;display:flex;justify-content:center;align-items:flex-start;padding:10vh 12px}
+.palette{width:min(560px,100%);background:#fff;border-radius:10px;overflow:hidden;box-shadow:0 20px 50px #0005}
+.palette input{width:100%;padding:14px;border-bottom:1px solid #e2e8f0}
+.palette button{display:flex;justify-content:space-between;width:100%;padding:10px 14px;text-align:left}.palette button:hover{background:#eff6ff}
+.palette small{color:#64748b}
+.burger{display:none}
+.login{min-height:100dvh;display:grid;place-items:center;background:#0b1f3a;padding:16px}
+.login form{width:min(380px,100%);background:#fff;border-radius:12px;padding:28px;display:grid;gap:10px}
+.login img{width:56px;margin:auto}.login h1,.login p{margin:0;text-align:center}.login h1{font-size:20px;font-weight:700}
+.login input{border:1px solid #cbd5e1;border-radius:6px;padding:9px 11px}
+.login button{border-radius:6px;padding:9px;cursor:pointer}.login .primary{background:#1d4ed8;color:#fff;font-weight:600}
+@media(max-width:860px){
+  .burger{display:block;position:fixed;bottom:14px;right:14px;z-index:40;background:#1d4ed8;color:#fff;border-radius:20px;padding:8px 14px}
+  .side{position:fixed;inset:0 auto 0 0;z-index:30;transform:translateX(-100%)}
+  #nav:checked~.side{transform:none}
+  .content{padding:12px}
+}

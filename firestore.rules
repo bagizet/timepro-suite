@@ -1,0 +1,23 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function role() { return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role; }
+    function active() { return request.auth != null && role() in ['admin','ie','accounting','viewer','ppc','production']; }
+    function writers(col) {
+      return col in ['components','bomLinks','settings'] ? ['admin','ie','accounting']
+        : col in ['productionPlan','prodConfig','projects'] ? ['admin','ie','ppc','production']
+        : col in ['prodLogs','yamazumi'] ? ['admin','ie','production']
+        : col in ['articles','smv','smv_history','codeExceptions','elemMap','workcenters','lines','sizeMasters','picAssignments','pics'] ? ['admin','ie']
+        : ['admin'];
+    }
+    match /users/{uid} {
+      allow read: if request.auth != null && (request.auth.uid == uid || role() == 'admin');
+      allow create: if request.auth != null && request.auth.uid == uid && request.resource.data.role == 'pending';
+      allow update, delete: if request.auth != null && role() == 'admin';
+    }
+    match /{col}/{id} {
+      allow read: if col != 'users' && active();
+      allow write: if col != 'users' && active() && role() in writers(col);
+    }
+  }
+}
