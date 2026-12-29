@@ -1,3 +1,4 @@
+import ErrorBoundary from "./components/ErrorBoundary";
 import { applySettings, loadSettings } from "./utils/settings";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
@@ -10,6 +11,6 @@ navigator.serviceWorker?.getRegistrations().then((list) => list.forEach((r) => r
 applySettings(loadSettings());
 createRoot(document.getElementById("root")).render(
   <StrictMode>
-    <App />
+    <ErrorBoundary><App /></ErrorBoundary>
   </StrictMode>
 );

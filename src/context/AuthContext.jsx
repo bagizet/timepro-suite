@@ -34,7 +34,7 @@ export function AuthProvider({ children }) {
       if (!minutes) return;
       idleRef.current = setTimeout(() => {
         if (userRef.current) {
-          alert("Sesi berakhir karena tidak ada aktivitas selama 30 menit. Silakan login ulang.");
+          alert("Sesi berakhir karena tidak ada aktivitas selama batas waktu yang diatur. Silakan login ulang.");
           signOut(auth);
         }
       }, minutes * 60 * 1000);

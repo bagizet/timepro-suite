@@ -40,15 +40,11 @@ export default function Login() {
 
   return (
     <div className="login">
-      <section className="show">
-        <i /><i /><i />
-        <h2>Waktu standar yang akurat, keputusan produksi yang tepat.</h2>
-        <p>SMV, BOM &amp; HPP labor, kapasitas, dan produktivitas dalam satu sistem.</p>
-        <div className="bars">{[55, 80, 65, 95, 72, 88, 60].map((h, n) => <span key={n} style={{ height: h + "%", animationDelay: n * 0.12 + "s" }} />)}</div>
-      </section>
+      <div className="bg" aria-hidden="true"><i /><i /><i /><div className="bars">{[35, 52, 44, 68, 58, 80, 62, 90, 70, 96, 76, 84].map((h, n) => <span key={n} style={{ height: h + "%", animationDelay: n * 0.15 + "s" }} />)}</div></div>
       <form onSubmit={submit}>
-        <img src="/logo.png" alt="Royal Corp" />
+        <div className="logos"><img src="/logo.png" alt="Royal Corp" /><span /><img src="/timepro.svg" alt="TIMEPRO" /></div>
         <h1>TIMEPRO Suite</h1>
+        <p className="tag">Production Engineering · Royal Corp</p>
         <p>{mode === "login" ? "Masuk ke akun Anda" : "Daftar akun baru"}</p>
         {mode === "register" && <input placeholder="Nama lengkap" value={name} onChange={(e) => setName(e.target.value)} required />}
         <input type="email" placeholder="Email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} required />

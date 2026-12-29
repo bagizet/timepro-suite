@@ -1,3 +1,4 @@
+import ErrorBoundary from "./ErrorBoundary";
 import Clock from "./Clock";
 import Settings from "./Settings";
 import { loadSettings, saveSettings } from "../utils/settings";
@@ -34,6 +35,16 @@ const highlightMatch = (text, query) => {
     </>
   );
 };
+
+const ICONS = {
+  "/": "M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z", "/report": "M6 2h9l5 5v15H6zM9 13h8M9 17h8",
+  "/smv": "M4 6c0-4 16-4 16 0s-16 4-16 0v12c0 4 16 4 16 0V6", "/stopwatch": "M12 6a8 8 0 100 16 8 8 0 000-16zM12 10v4M9 2h6",
+  "/yamazumi": "M4 21V11M10 21V4M16 21v-7M22 21H2", "/bom-hpp": "M9 3h6v5H9zM3 16h6v5H3zM15 16h6v5h-6zM12 8v4M6 16v-4h12v4",
+  "/project-planning": "M4 5h16v16H4zM4 10h16M8 3v4M16 3v4", "/plan-validator": "M4 12l5 5L20 6",
+  "/efficiency": "M3 17l6-6 4 4 8-9M15 6h6v6", "/master-data": "M4 6h16M4 12h16M4 18h16",
+  "/import": "M12 3v12M7 10l5 5 5-5M4 21h16", "/approvals": "M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z",
+};
+const Icon = ({ d }) => <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d={d} /></svg>;
 
 export default function Layout() {
   const { user, logout } = useAuth();
@@ -147,7 +158,7 @@ export default function Layout() {
       <input id="nav" type="checkbox" hidden />
       <label htmlFor="nav" className="burger">Menu</label>
       <aside className="side">
-        <div className="brand"><img src="/logo.png" alt="" /><div><b>TIMEPRO Suite</b><small>Royal Corp</small></div></div>
+        <div className="brand"><img src="/logo.png" alt="Royal Corp" /><img src="/timepro.svg" alt="TIMEPRO" /><div><b>TIMEPRO Suite</b><small>Royal Corp</small></div></div>
         <button className="side-search" onClick={() => setShowSearch(true)}>Cari artikel<kbd>Ctrl K</kbd></button>
         <nav>
           {GROUPS.map(([title, paths]) => {
@@ -180,7 +191,7 @@ export default function Layout() {
           <div className="who"><b>{user.name}</b><em>{user.role}</em></div>
           <button className="gear" onClick={() => setShowSettings(true)}>⚙ Pengaturan</button>
         </header>
-        <div className="content"><Suspense fallback={<p>Memuat…</p>}><Outlet /></Suspense></div>
+        <div className="content"><ErrorBoundary key={location.pathname}><Suspense fallback={<p>Memuat…</p>}><Outlet /></Suspense></ErrorBoundary></div>
       </main>
       {showSettings && <Settings value={prefs} onChange={updatePrefs} onClose={() => setShowSettings(false)} />}
       {showSearch && (

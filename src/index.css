@@ -77,18 +77,20 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .modal footer button{background:var(--deep);color:#fff;border-radius:8px;padding:7px 18px}
 .seg{display:flex;gap:4px;flex-wrap:wrap}.seg button{padding:5px 11px;border-radius:8px;background:#eef2f6}.seg button.on{background:var(--deep);color:#fff}
 .seg .dot{width:28px;height:28px;border-radius:50%}.seg .dot.on{outline:2px solid #0f172a;outline-offset:2px}
-.login{display:grid;grid-template-columns:1.2fr 1fr;place-items:stretch;padding:0;background:#fff}
-.login form{align-self:center;justify-self:center;animation:rise .7s ease both}
-.login .primary{background:var(--accent)}
-.show{position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:center;padding:6vw;color:#fff;background:linear-gradient(135deg,var(--deep),var(--accent),var(--deep));background-size:220% 220%;animation:flow 12s ease infinite}
-.show h2{font-size:2.3rem;line-height:1.15;margin:0;animation:rise .8s ease both}.show p{opacity:.8;animation:rise 1s ease both}
-.show i{position:absolute;border-radius:50%;background:#ffffff12;width:260px;height:260px;top:-70px;right:-50px;animation:float 9s ease-in-out infinite}
-.show i:nth-child(2){width:150px;height:150px;top:auto;bottom:-40px;right:30%;animation-delay:-3s}
-.show i:nth-child(3){width:80px;height:80px;top:18%;right:22%;animation-delay:-6s}
-.bars{display:flex;align-items:flex-end;gap:10px;height:140px;margin-top:30px}
-.bars span{flex:1;border-radius:8px 8px 0 0;background:#ffffff55;transform-origin:bottom;animation:grow 2.4s ease-in-out infinite alternate}
+.login{position:relative;overflow:hidden;padding:16px;background:linear-gradient(135deg,var(--deep),color-mix(in srgb,var(--accent) 70%,#04100d),var(--deep));background-size:220% 220%;animation:flow 14s ease infinite}
+.login form{position:relative;animation:rise .7s ease both;background:#fffffff5;box-shadow:0 30px 70px #0007;border:1px solid #fff6;border-radius:18px;padding:32px}
+.login .primary{background:var(--accent)}.login .tag{color:#64748b;font-size:.8rem;margin-bottom:6px}
+.logos{display:flex;justify-content:center;align-items:center;gap:14px}.logos img{margin:0;width:56px;height:56px;object-fit:contain}.logos span{width:1px;height:36px;background:#cbd5e1}
+.bg{position:absolute;inset:0;pointer-events:none}
+.bg i{position:absolute;border-radius:50%;background:#ffffff0d;width:420px;height:420px;top:-140px;right:-80px;animation:float 11s ease-in-out infinite}
+.bg i:nth-child(2){width:260px;height:260px;top:auto;bottom:-90px;left:-60px;animation-delay:-4s}.bg i:nth-child(3){width:110px;height:110px;top:16%;right:auto;left:14%;animation-delay:-7s}
+.bars{position:absolute;inset:auto 0 0;height:38%;display:flex;align-items:flex-end;gap:1.5vw;padding:0 3vw}
+.bars span{flex:1;border-radius:10px 10px 0 0;background:linear-gradient(#ffffff2e,#ffffff08);transform-origin:bottom;animation:grow 3s ease-in-out infinite alternate}
+.brand img{width:32px;height:32px}
+.crash{max-width:32rem;margin:15vh auto;padding:24px;background:#fff;border:1px solid #e2e8f0;border-radius:14px;text-align:center}
+.crash button{background:var(--accent);color:#fff;padding:8px 18px;border-radius:8px;cursor:pointer}
 @keyframes flow{50%{background-position:100% 100%}}@keyframes float{50%{transform:translateY(30px)}}
 @keyframes grow{from{transform:scaleY(.45)}}@keyframes rise{from{opacity:0;transform:translateY(16px)}}
 :root[data-anim=off] *{animation:none!important;transition:none!important}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
-@media(max-width:860px){.login{grid-template-columns:1fr}.show{display:none}.side{margin:0;border-radius:0}.clock,.who{display:none}}
+@media(max-width:860px){.side{margin:0;border-radius:0}.clock,.who{display:none}}
