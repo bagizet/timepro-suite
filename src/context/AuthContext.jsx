@@ -1,3 +1,4 @@
+import { loadSettings } from "../utils/settings";
 import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { onAuthStateChanged, signOut, setPersistence, browserSessionPersistence } from "firebase/auth";
 import { doc, getDoc } from "firebase/firestore";
@@ -8,7 +9,6 @@ import { invalidate } from "../services/db";
 const AuthContext = createContext();
 export const useAuth = () => useContext(AuthContext);
 
-const IDLE_TIMEOUT = 30 * 60 * 1000; // 30 menit
 
 setPersistence(auth, browserSessionPersistence).catch((e) => console.error("setPersistence:", e));
 
@@ -30,12 +30,14 @@ export function AuthProvider({ children }) {
   useEffect(() => {
     const startIdle = () => {
       clearTimeout(idleRef.current);
+      const minutes = loadSettings().idle;
+      if (!minutes) return;
       idleRef.current = setTimeout(() => {
         if (userRef.current) {
           alert("Sesi berakhir karena tidak ada aktivitas selama 30 menit. Silakan login ulang.");
           signOut(auth);
         }
-      }, IDLE_TIMEOUT);
+      }, minutes * 60 * 1000);
     };
 
     const unsub = onAuthStateChanged(auth, (fu) => {

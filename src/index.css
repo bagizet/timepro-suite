@@ -1,12 +1,19 @@
 @import "tailwindcss";
 
-/* Tema enterprise: palet aksen lama (amber) dipetakan ke biru korporat */
-@theme {
-  --color-amber-50:#eff6ff; --color-amber-100:#dbeafe; --color-amber-200:#bfdbfe; --color-amber-300:#93c5fd;
-  --color-amber-400:#60a5fa; --color-amber-500:#2563eb; --color-amber-600:#1d4ed8; --color-amber-700:#1e40af;
-  --color-amber-800:#1e3a8a; --color-amber-900:#172554;
+/* Tema: seluruh aksen mengikuti --accent */
+:root{--accent:#13795b}
+:root[data-theme=biru]{--accent:#2563eb}:root[data-theme=ungu]{--accent:#7c3aed}:root[data-theme=abu]{--accent:#475569}
+:root{
+  --deep:color-mix(in srgb,var(--accent) 38%,#04100d);
+  --soft:color-mix(in srgb,var(--accent) 12%,white);
+  --color-amber-50:color-mix(in srgb,var(--accent) 7%,white);--color-amber-100:var(--soft);
+  --color-amber-200:color-mix(in srgb,var(--accent) 25%,white);--color-amber-300:color-mix(in srgb,var(--accent) 45%,white);
+  --color-amber-400:color-mix(in srgb,var(--accent) 75%,white);--color-amber-500:var(--accent);
+  --color-amber-600:color-mix(in srgb,var(--accent) 88%,black);--color-amber-700:color-mix(in srgb,var(--accent) 75%,black);
+  --color-amber-800:color-mix(in srgb,var(--accent) 60%,black);--color-amber-900:var(--deep);
 }
-body{margin:0;background:#f5f7fa;color:#0f172a;font-family:Inter,"Segoe UI",system-ui,sans-serif;font-size:14px}
+*{font-family:"Aptos Narrow","Roboto Condensed","Arial Narrow",system-ui,sans-serif}
+body{margin:0;background:#eef2f0;color:#0f172a;font-size:.95rem}
 .app{display:flex;height:100dvh;overflow:hidden}
 .side{width:240px;flex:none;display:flex;flex-direction:column;background:#0b1f3a;color:#cbd5e1;padding:14px 10px;gap:10px}
 .side button{cursor:pointer;text-align:left}
@@ -47,3 +54,41 @@ button:disabled{opacity:.5;cursor:not-allowed}
   #nav:checked~.side{transform:none}
   .content{padding:12px}
 }
+
+/* v2: gaya kartu, sidebar membulat, jam, pengaturan, login */
+.side{background:var(--deep);margin:10px 0 10px 10px;border-radius:20px;width:15rem}
+.side nav button span{display:flex;gap:10px;align-items:center}
+.side nav button:hover{background:#ffffff14}.side nav button.on{background:var(--soft);color:var(--deep)}
+.side-search{border-color:#ffffff30}.side h6,.side small{color:#ffffff80}.me{justify-content:center;border-color:#ffffff25}
+.top{background:#fff;border:0;border-radius:16px;margin:10px 10px 0;gap:18px}
+.title{flex:1;display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+.top button.on{background:var(--soft);color:var(--deep)}
+.clock{text-align:right;font-variant-numeric:tabular-nums}.clock b{display:block;font-size:1.15rem}.clock small,.row small{display:block;color:#64748b;font-size:.75rem}
+.who{border-left:1px solid #e2e8f0;padding-left:16px;text-align:right}
+.who b{display:block}.who em{font-style:normal;font-size:.7rem;text-transform:uppercase;background:var(--soft);color:var(--deep);border-radius:99px;padding:1px 9px}
+.gear{border:1px solid #e2e8f0}
+.content .rounded,.content .rounded-lg{border-radius:12px}
+.content div.bg-white{box-shadow:0 1px 3px #0f172a12}
+.hero{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;margin-bottom:16px;padding:20px 24px;border-radius:18px;color:#fff;background:linear-gradient(120deg,var(--deep),var(--accent))}
+.hero h3{font-size:1.5rem;margin:0}.hero p{opacity:.8;margin:0}
+.modal{width:min(30rem,100%);max-height:80vh;overflow:auto;background:#fff;border-radius:16px}
+.modal header,.modal footer,.row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 18px;border-bottom:1px solid #e2e8f0}
+.modal footer{border:0;font-size:.75rem;color:#64748b}.modal button{cursor:pointer}
+.modal footer button{background:var(--deep);color:#fff;border-radius:8px;padding:7px 18px}
+.seg{display:flex;gap:4px;flex-wrap:wrap}.seg button{padding:5px 11px;border-radius:8px;background:#eef2f6}.seg button.on{background:var(--deep);color:#fff}
+.seg .dot{width:28px;height:28px;border-radius:50%}.seg .dot.on{outline:2px solid #0f172a;outline-offset:2px}
+.login{display:grid;grid-template-columns:1.2fr 1fr;place-items:stretch;padding:0;background:#fff}
+.login form{align-self:center;justify-self:center;animation:rise .7s ease both}
+.login .primary{background:var(--accent)}
+.show{position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:center;padding:6vw;color:#fff;background:linear-gradient(135deg,var(--deep),var(--accent),var(--deep));background-size:220% 220%;animation:flow 12s ease infinite}
+.show h2{font-size:2.3rem;line-height:1.15;margin:0;animation:rise .8s ease both}.show p{opacity:.8;animation:rise 1s ease both}
+.show i{position:absolute;border-radius:50%;background:#ffffff12;width:260px;height:260px;top:-70px;right:-50px;animation:float 9s ease-in-out infinite}
+.show i:nth-child(2){width:150px;height:150px;top:auto;bottom:-40px;right:30%;animation-delay:-3s}
+.show i:nth-child(3){width:80px;height:80px;top:18%;right:22%;animation-delay:-6s}
+.bars{display:flex;align-items:flex-end;gap:10px;height:140px;margin-top:30px}
+.bars span{flex:1;border-radius:8px 8px 0 0;background:#ffffff55;transform-origin:bottom;animation:grow 2.4s ease-in-out infinite alternate}
+@keyframes flow{50%{background-position:100% 100%}}@keyframes float{50%{transform:translateY(30px)}}
+@keyframes grow{from{transform:scaleY(.45)}}@keyframes rise{from{opacity:0;transform:translateY(16px)}}
+:root[data-anim=off] *{animation:none!important;transition:none!important}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+@media(max-width:860px){.login{grid-template-columns:1fr}.show{display:none}.side{margin:0;border-radius:0}.clock,.who{display:none}}

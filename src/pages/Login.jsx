@@ -40,6 +40,12 @@ export default function Login() {
 
   return (
     <div className="login">
+      <section className="show">
+        <i /><i /><i />
+        <h2>Waktu standar yang akurat, keputusan produksi yang tepat.</h2>
+        <p>SMV, BOM &amp; HPP labor, kapasitas, dan produktivitas dalam satu sistem.</p>
+        <div className="bars">{[55, 80, 65, 95, 72, 88, 60].map((h, n) => <span key={n} style={{ height: h + "%", animationDelay: n * 0.12 + "s" }} />)}</div>
+      </section>
       <form onSubmit={submit}>
         <img src="/logo.png" alt="Royal Corp" />
         <h1>TIMEPRO Suite</h1>

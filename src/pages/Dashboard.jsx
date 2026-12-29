@@ -244,11 +244,11 @@ export default function Dashboard() {
 
   return (
     <div>
-      <div className="flex items-center justify-between mb-4">
+      <div className="hero">
         <div>
-          <h2 className="text-2xl font-bold text-slate-800">Dashboard Executive</h2>
-          <p className="text-xs text-slate-500 mt-1">
-            Selamat datang, <b>{user?.name || "User"}</b> ({role.toUpperCase()})
+          <h3>Selamat bekerja, {user?.name || "User"}</h3>
+          <p>
+            Ringkasan waktu standar, produksi, dan kesehatan data.
           </p>
         </div>
         <div className="flex gap-2">

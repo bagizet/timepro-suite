@@ -1,3 +1,6 @@
+import Clock from "./Clock";
+import Settings from "./Settings";
+import { loadSettings, saveSettings } from "../utils/settings";
 import { Outlet, useNavigate, useLocation } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { Suspense, useEffect, useState, useMemo } from "react";
@@ -128,6 +131,9 @@ export default function Layout() {
     "/approvals": { title: "Approvals", tabs: [] },
   };
 
+  const [prefs, setPrefs] = useState(loadSettings);
+  const [showSettings, setShowSettings] = useState(false);
+  const updatePrefs = (v) => { saveSettings(v); setPrefs(v); };
   const header = HEADERS[location.pathname];
 
   const GROUPS = [
@@ -152,7 +158,7 @@ export default function Layout() {
                 {list.map((m) => (
                   <button key={m.to} className={location.pathname === m.to ? "on" : ""}
                     onClick={() => { navigate(m.to); document.getElementById("nav").checked = false; }}>
-                    {m.label}
+                    <span><Icon d={ICONS[m.to]} />{m.label}</span>
                     {m.to === "/approvals" && pendingCount > 0 && <em>{pendingCount}</em>}
                   </button>
                 ))}
@@ -161,19 +167,22 @@ export default function Layout() {
           })}
         </nav>
         <div className="me">
-          <div><b>{user.name}</b><small>{user.role}</small></div>
           <button onClick={() => { logout(); navigate("/login"); }}>Keluar</button>
         </div>
       </aside>
       <main className="main">
-        {header && (
-          <header className="top">
-            <h2>{header.title}</h2>
-            <div>{header.tabs.map((t) => <button key={t.id} className={t.active ? "on" : ""} onClick={t.onClick}>{t.label}</button>)}</div>
-          </header>
-        )}
+        <header className="top">
+          <div className="title">
+            <h2>{header?.title || items.find((m) => m.to === location.pathname)?.label}</h2>
+            <div>{header?.tabs.map((t) => <button key={t.id} className={t.active ? "on" : ""} onClick={t.onClick}>{t.label}</button>)}</div>
+          </div>
+          <Clock format={prefs.clock} />
+          <div className="who"><b>{user.name}</b><em>{user.role}</em></div>
+          <button className="gear" onClick={() => setShowSettings(true)}>⚙ Pengaturan</button>
+        </header>
         <div className="content"><Suspense fallback={<p>Memuat…</p>}><Outlet /></Suspense></div>
       </main>
+      {showSettings && <Settings value={prefs} onChange={updatePrefs} onClose={() => setShowSettings(false)} />}
       {showSearch && (
         <div className="overlay" onClick={() => setShowSearch(false)}>
           <div className="palette" onClick={(e) => e.stopPropagation()}>
