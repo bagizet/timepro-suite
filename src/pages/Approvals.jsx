@@ -1,3 +1,4 @@
+import { clearSmvStore } from "../services/smvStore";
 import { useEffect, useState } from "react";
 import { invalidate, getAll, patchDoc, removeDoc } from "../services/db";
 import { useAuth } from "../context/AuthContext";
@@ -58,6 +59,7 @@ export default function Approvals() {
       docs.slice(i, i + 400).forEach((d) => batch.delete(doc(db, name, d.id)));
       await batch.commit();
       invalidate(name);
+      if (name === "smv") await clearSmvStore();
     }
   };
 

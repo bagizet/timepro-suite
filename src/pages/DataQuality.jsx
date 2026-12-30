@@ -53,6 +53,10 @@ export default function DataQuality() {
     setBusy(false);
   };
 
+  const codes = new Map();
+  ref.articles.forEach((a) => a.globalCode && codes.set(a.globalCode, [...(codes.get(a.globalCode) || []), a.namaArtikel]));
+  const dupes = [...codes].filter(([, list]) => list.length > 1).sort();
+
   return (
     <div className="panel">
       <p>Perbaiki allowance dan work center yang hilang per artikel. Kondisi lama otomatis disimpan sebagai revisi.</p>
@@ -76,6 +80,10 @@ export default function DataQuality() {
         </tbody></table>
       )}
       <div><button className="btn" disabled={busy || !changes.length} onClick={apply}>{busy ? "Memproses…" : "Terapkan"}</button></div>
+      {dupes.length > 0 && (<>
+        <h3>Global code dobel: {dupes.length} (perbaiki di Master Data)</h3>
+        <table><tbody>{dupes.map(([c, list]) => <tr key={c}><th>{c}</th><td>{list.join(" · ")}</td></tr>)}</tbody></table>
+      </>)}
     </div>
   );
 }

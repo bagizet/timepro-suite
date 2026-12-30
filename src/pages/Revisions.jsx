@@ -69,6 +69,19 @@ export default function Revisions() {
   const trash = data.log.filter((l) => !l.after && l.before && l.at >= since);
 
   const info = { artikel: name, maps: data.maps, wcs: data.wcs, cost: data.cost };
+  const esc = (v) => String(v ?? "").replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
+  const printWI = (rev) => {
+    const sizes = [...new Set(rev.rows.map((r) => r.size))].sort((a, b) => area(a) - area(b));
+    const body = pivot(rev.rows, info).map((r) => `<tr>${[...splitOp(r.element), r.wc, r.code, ...sizes.map((z) => r.smv[z] ?? "")].map((v) => `<td>${esc(v)}</td>`).join("")}</tr>`).join("");
+    const w = window.open("", "_blank");
+    if (!w) return alert("Izinkan pop-up untuk mencetak.");
+    w.document.write(`<title>WI ${esc(rev.artikel)} Rev ${rev.no}</title><style>@page{size:A4 landscape;margin:10mm}body{font:11px Arial}table{border-collapse:collapse;width:100%}td,th{border:1px solid #333;padding:3px 5px}thead{display:table-header-group}</style>
+      <h2>Instruksi Kerja — ${esc(rev.artikel)}</h2><p>Rev ${String(rev.no).padStart(2, "0")} · Disetujui ${esc(rev.approvedBy)}, ${new Date(rev.approvedAt).toLocaleDateString("id-ID")} · SMV dalam menit</p>
+      <table><thead><tr>${["No", "Operasi", "Work Center", "Parent Code", ...sizes].map((h) => `<th>${esc(h)}</th>`).join("")}</tr></thead><tbody>${body}</tbody></table>`);
+    w.document.close();
+    w.print();
+  };
+
   const excel = (rev) => {
     const sizes = [...new Set(rev.rows.map((r) => r.size))].sort((a, b) => area(a) - area(b));
     const head = (r) => { const d = describe(r, info); return { No: splitOp(r.element)[0], Operasi: splitOp(r.element)[1], "Work Center": d.wc, "Parent Code": d.code }; };
@@ -111,6 +124,7 @@ export default function Revisions() {
                   <button onClick={() => setView({ title: `Rev ${r.no} dibanding Rev ${history[i + 1]?.no ?? "—"}`, prev: history[i + 1]?.rows || [], next: r.rows })}>Perubahan</button>
                   <button onClick={() => setView({ title: `Kondisi sekarang dibanding Rev ${r.no}`, prev: r.rows, next: current })}>vs Sekarang</button>
                   <button onClick={() => excel(r)}>Excel</button>
+                  {r.status === "Disetujui" && <button onClick={() => printWI(r)}>Cetak WI</button>}
                   <button disabled={busy} onClick={() => restore(r)}>Pulihkan</button>
                 </td></tr>
             ))}</tbody></table>

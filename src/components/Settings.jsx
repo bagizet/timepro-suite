@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { sendPasswordResetEmail } from "firebase/auth";
+import { clearSmvStore } from "../services/smvStore";
 import { auth } from "../lib/firebase";
 
 const THEMES = { hijau: "#13795b", biru: "#2563eb", ungu: "#7c3aed", abu: "#475569" };
@@ -29,6 +30,9 @@ export default function Settings({ value, onChange, onClose }) {
         <Row title="Format jam" desc="Jam di bagian atas">{seg("clock", [["24", "24 jam"], ["12", "12 jam"]])}</Row>
         <Row title="Logout otomatis" desc="Saat tidak ada aktivitas">{seg("idle", [[0, "Mati"], [15, "15 m"], [30, "30 m"], [60, "60 m"]])}</Row>
         <Row title="Kata sandi" desc={msg || "Link ganti dikirim ke email"}><button className="on" onClick={reset}>Kirim link</button></Row>
+        <Row title="Data di perangkat" desc="Ambil ulang semua data SMV dari server">
+          <button onClick={() => clearSmvStore().then(() => location.reload())}>Muat ulang data</button>
+        </Row>
         <footer>Tersimpan otomatis di perangkat ini<button onClick={onClose}>Selesai</button></footer>
       </div>
     </div>

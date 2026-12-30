@@ -16,7 +16,7 @@ service cloud.firestore {
       allow update, delete: if request.auth != null && role() == 'admin';
     }
     match /auditLog/{id} {
-      allow read: if active() && role() in ['admin','ie'];
+      allow read: if active();
       allow create: if active();
     }
     match /artRevisions/{id} {

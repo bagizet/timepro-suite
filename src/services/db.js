@@ -1,3 +1,4 @@
+import { loadSmv } from "./smvStore";
 import { canon, checkRange, isOutlier, unknownValues } from "../utils/guard";
 import { db, auth } from "../lib/firebase";
 import { collection, getDocs, getDoc, doc, setDoc, updateDoc, deleteDoc, writeBatch, query, where, orderBy, limit } from "firebase/firestore";
@@ -21,7 +22,7 @@ const toRow = (d) => {
 export const getAll = async (col) => {
   let hit = cache.get(col);
   if (!hit || Date.now() - hit.at > TTL || NO_CACHE.includes(col)) {
-    hit = { at: Date.now(), rows: getDocs(collection(db, col)).then((s) => s.docs.map(toRow)) };
+    hit = { at: Date.now(), rows: col === "smv" ? loadSmv(toRow) : getDocs(collection(db, col)).then((s) => s.docs.map(toRow)) };
     cache.set(col, hit);
     hit.rows.catch(() => cache.delete(col));
   }
@@ -79,13 +80,8 @@ const validate = async (col, items) => {
   });
   const renamed = items.map(({ id, data }) => [all.find((a) => a.id === id), data])
     .filter(([old, data]) => old && String(old.namaArtikel).toUpperCase() !== String(data.namaArtikel).toUpperCase());
-  const smv = (await Promise.all(renamed.map(([old]) => getWhere("smv", "artikel", old.namaArtikel)))).flat();
-  items.forEach(({ id, data }) => {
-    const old = all.find((a) => a.id === id);
-    const up = (v) => String(v || "").toUpperCase();
-    if (old && up(old.namaArtikel) !== up(data.namaArtikel) && smv.some((r) => up(r.artikel) === up(old.namaArtikel)))
-      throw new Error("Nama artikel tidak bisa diubah karena sudah punya data SMV.");
-  });
+  for (const [old] of renamed)
+    if ((await getWhere("smv", "artikel", old.namaArtikel)).length) throw new Error("Nama artikel tidak bisa diubah karena sudah punya data SMV.");
 };
 
 const confirmNew = async (col, datas) => {
