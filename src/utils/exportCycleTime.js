@@ -14,7 +14,7 @@ const lineClass = (article, lines) => {
 };
 
 export async function exportAllCycleTime({ revision, location }) {
-  const [smv, articles, wcs, maps, lines] = await Promise.all(["smv", "articles", "workcenters", "elemMap", "lines"].map(getAll));
+  const [smv, articles, wcs, maps, lines, revs] = await Promise.all(["smv", "articles", "workcenters", "elemMap", "lines", "artRevisions"].map(getAll));
   const artBy = new Map(articles.map((a) => [keyOf(a.jenisProduk, a.brand, a.namaArtikel), a]));
   const wcBy = new Map(wcs.map((w) => [w.id, w]));
   const codeBy = new Map(maps.map((m) => [keyOf(m.jenisProduk, m.brand, m.artikel, m.element), m.producesCode]));
@@ -36,7 +36,8 @@ export async function exportAllCycleTime({ revision, location }) {
     const art = artBy.get(keyOf(r.jenisProduk, r.brand, r.artikel));
     const wc = wcBy.get(r.wcId);
     const element = r.opcNo ? r.element.replace(`${r.opcNo} - `, "") : r.element;
-    return [revision, location, up(r.jenisProduk), up(r.brand), up(r.artikel), lineClass(art, lines), up(art?.globalCode || r.globalCode),
+    const last = Math.max(-1, ...revs.filter((x) => x.status === "Disetujui" && up(x.artikel) === up(r.artikel)).map((x) => x.no));
+    return [last < 0 ? revision : String(last).padStart(2, "0"), location, up(r.jenisProduk), up(r.brand), up(r.artikel), lineClass(art, lines), up(art?.globalCode || r.globalCode),
       up(element), up(r.opcStation), codeBy.get(key) || "", up(wc?.name), up(wc?.branchPlant).slice(-2),
       ...SIZES.map((s) => times[s] ?? null), r.jenisWaktu || "P"];
   });

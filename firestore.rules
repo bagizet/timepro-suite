@@ -15,9 +15,18 @@ service cloud.firestore {
       allow create: if request.auth != null && request.auth.uid == uid && request.resource.data.role == 'pending';
       allow update, delete: if request.auth != null && role() == 'admin';
     }
+    match /auditLog/{id} {
+      allow read: if active() && role() in ['admin','ie'];
+      allow create: if active();
+    }
+    match /artRevisions/{id} {
+      allow read: if active();
+      allow create: if active() && role() in ['admin','ie'] && request.resource.data.status == 'Draft';
+      allow update: if active() && role() == 'admin' && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','approvedBy','approvedAt']);
+    }
     match /{col}/{id} {
-      allow read: if col != 'users' && active();
-      allow write: if col != 'users' && active() && role() in writers(col);
+      allow read: if !(col in ['users','auditLog','artRevisions']) && active();
+      allow write: if !(col in ['users','auditLog','artRevisions']) && active() && role() in writers(col);
     }
   }
 }

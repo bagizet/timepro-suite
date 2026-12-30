@@ -64,14 +64,21 @@ export default function Approvals() {
   const doBackup = async () => {
     setBusy(true);
     const backup = {};
-    for (const col of RESET_COLLECTIONS) backup[col] = await getAll(col);
+    const failed = [];
+    for (const col of [...RESET_COLLECTIONS, "auditLog", "artRevisions"]) {
+      try { backup[col] = await getAll(col); }
+      catch (e) { failed.push(`${col} (${e.code || e.message})`); }
+    }
     const blob = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
     a.download = `TIMEPRO_Backup_${new Date().toISOString().slice(0, 10)}.json`;
+    document.body.appendChild(a);
     a.click();
+    a.remove();
     setBusy(false);
+    if (failed.length) alert(`Backup terunduh, TETAPI koleksi ini gagal dibaca dan tidak ikut:\n${failed.join("\n")}`);
   };
 
   const doReset = async () => {

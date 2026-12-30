@@ -17,6 +17,7 @@ const Report = lazy(() => import("./pages/Report"));
 const Efficiency = lazy(() => import("./pages/Efficiency"));
 const PlanValidator = lazy(() => import("./pages/PlanValidator"));
 const ProjectPlanning = lazy(() => import("./pages/ProjectPlanning"));
+const Revisions = lazy(() => import("./pages/Revisions"));
 function WaitScreen({ icon, title, desc }) {
   const { logout } = useAuth();
   return (
@@ -55,6 +56,7 @@ export default function App() {
               <Route path="/stopwatch" element={<Guard roles={["admin", "ie"]}><Stopwatch /></Guard>} />
               <Route path="/master-data" element={<Guard roles={["admin", "ie"]}><MasterData /></Guard>} />
               <Route path="/import" element={<Guard roles={["admin", "ie"]}><ImportPage /></Guard>} />
+              <Route path="revisions" element={<Guard roles={["admin", "ie"]}><Revisions /></Guard>} />
               <Route path="/report" element={<Guard roles={["admin", "ie", "accounting", "production"]}><Report /></Guard>} />
               <Route path="/efficiency" element={<Guard roles={["admin", "ie", "production"]}><Efficiency /></Guard>} />
               <Route path="/plan-validator" element={<Guard roles={["admin", "ie", "ppc", "production"]}><PlanValidator /></Guard>} />

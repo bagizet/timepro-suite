@@ -9,6 +9,7 @@ import App from "./App.jsx";
 navigator.serviceWorker?.getRegistrations().then((list) => list.forEach((r) => r.unregister()));
 
 applySettings(loadSettings());
+window.addEventListener("unhandledrejection", (e) => { e.preventDefault(); alert(e.reason?.message || "Proses gagal."); });
 createRoot(document.getElementById("root")).render(
   <StrictMode>
     <ErrorBoundary><App /></ErrorBoundary>

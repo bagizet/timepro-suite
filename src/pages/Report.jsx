@@ -270,6 +270,14 @@ export default function Report() {
     }
   };
 
+  useEffect(() => {
+    if (!artikel) return;
+    getAll("artRevisions").then((all) => {
+      const nos = all.filter((r) => r.status === "Disetujui" && String(r.artikel).toUpperCase() === String(artikel).toUpperCase()).map((r) => r.no);
+      setRevision(nos.length ? String(Math.max(...nos)).padStart(2, "0") : "00");
+    }).catch(() => {});
+  }, [artikel]);
+
   const downloadAllCT = async () => {
     setBusy(true);
     try {

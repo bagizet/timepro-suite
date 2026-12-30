@@ -153,7 +153,7 @@ function ArticlesTab() {
   };
 
   const handleFormChange = (field, value) => {
-    const newForm = { ...form, [field]: toUpper(value) };
+    const newForm = { ...form, [field]: ["kategori", "jenisProduk"].includes(field) ? value : toUpper(value) };
     if (field === "kategori") {
       newForm.jenisProduk = "";
       newForm.brand = "";
@@ -201,12 +201,15 @@ function ArticlesTab() {
     if (!globals.length || !names.length) return alert("Isi Global Code & Nama Artikel!");
     const zip = (arr, len) => arr.length === len ? arr : arr.length === 1 ? Array(len).fill(arr[0]) : Array(len).fill("");
     const len = globals.length;
+    const bad = [["Nama Artikel", pNama, [len]], ["Kategori", pKat, [1, len]], ["Jenis Produk", pJenis, [1, len]], ["Brand", pBrand, [1, len]], ["PIC", pPic, [0, 1, len]]]
+      .filter(([, text, ok]) => !ok.includes(linesOf(text).length)).map(([label, text]) => `${label}: ${linesOf(text).length} baris`);
+    if (bad.length) return alert(`Jumlah baris tidak cocok dengan Global Code (${len} baris):\n${bad.join("\n")}`);
     const docs = globals.map((g, i) => {
       const brand = zip(linesOf(pBrand).map(s => s.toUpperCase()), len)[i] || "";
-      const jenis = zip(linesOf(pJenis), len)[i] || "Spring Mattress";
+      const jenis = zip(linesOf(pJenis), len)[i] || "";
       return {
         docId: docIdOf({ globalCode: g, namaArtikel: names[i] }),
-        kategori: zip(linesOf(pKat), len)[i] || "Mattress",
+        kategori: zip(linesOf(pKat), len)[i],
         jenisProduk: jenis,
         brand, namaArtikel: names[i], globalCode: g,
         status: "ACTIVE",
@@ -328,7 +331,8 @@ function ArticlesTab() {
               <button className="border rounded px-4 py-1.5 text-sm" onClick={() => setForm(null)}>Batal</button>
               <button className="bg-amber-500 rounded px-4 py-1.5 text-sm font-semibold" onClick={async () => {
                 if (!form.namaArtikel || !form.globalCode) return alert("Nama & Global Code wajib!");
-                await saveDoc("articles", docIdOf(form), { ...form });
+                const { id, ...body } = form;
+                await saveDoc("articles", id || docIdOf(form), body);
                 setForm(null); load();
               }}>Simpan</button>
             </div>

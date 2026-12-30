@@ -16,6 +16,7 @@ const MENU = [
   { to: "/master-data", label: "Master Data", roles: ["admin", "ie"] },
   { to: "/import", label: "Import CSV", roles: ["admin", "ie"] },
   { to: "/report", label: "Report & PDF", roles: ["admin", "ie", "accounting", "production"] },
+  { to: "/revisions", label: "Revisi & Riwayat", roles: ["admin", "ie"] },
   { to: "/project-planning", label: "Project Planning", roles: ["admin", "ie", "ppc", "production"] },
   { to: "/efficiency", label: "Produktivitas & PPH", roles: ["admin", "ie", "production"] },
   { to: "/plan-validator", label: "Plan Validator", roles: ["admin", "ie", "ppc", "production"] },
@@ -37,7 +38,8 @@ const highlightMatch = (text, query) => {
 };
 
 const ICONS = {
-  "/": "M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z", "/report": "M6 2h9l5 5v15H6zM9 13h8M9 17h8",
+  "/": "M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z", "/revisions": "M3 12a9 9 0 109-9 9 9 0 00-7 3M5 2v5h5M12 8v5l3 2",
+  "/report": "M6 2h9l5 5v15H6zM9 13h8M9 17h8",
   "/smv": "M4 6c0-4 16-4 16 0s-16 4-16 0v12c0 4 16 4 16 0V6", "/stopwatch": "M12 6a8 8 0 100 16 8 8 0 000-16zM12 10v4M9 2h6",
   "/yamazumi": "M4 21V11M10 21V4M16 21v-7M22 21H2", "/bom-hpp": "M9 3h6v5H9zM3 16h6v5H3zM15 16h6v5h-6zM12 8v4M6 16v-4h12v4",
   "/project-planning": "M4 5h16v16H4zM4 10h16M8 3v4M16 3v4", "/plan-validator": "M4 12l5 5L20 6",
@@ -148,7 +150,7 @@ export default function Layout() {
   const header = HEADERS[location.pathname];
 
   const GROUPS = [
-    ["Ringkasan", ["/", "/report"]],
+    ["Ringkasan", ["/", "/report", "/revisions"]],
     ["Engineering", ["/smv", "/stopwatch", "/yamazumi", "/bom-hpp"]],
     ["Perencanaan & Produksi", ["/project-planning", "/plan-validator", "/efficiency"]],
     ["Administrasi", ["/master-data", "/import", "/approvals"]],
