@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { sendPasswordResetEmail } from "firebase/auth";
 import { clearSmvStore } from "../services/smvStore";
+import { install, installed } from "../utils/install";
+import { useAuth } from "../context/AuthContext";
 import { auth } from "../lib/firebase";
 
 const THEMES = { hijau: "#13795b", biru: "#2563eb", ungu: "#7c3aed", abu: "#475569" };
@@ -10,6 +12,8 @@ const Row = ({ title, desc, children }) => (
 
 export default function Settings({ value, onChange, onClose }) {
   const [msg, setMsg] = useState("");
+  const [note, setNote] = useState("");
+  const { user } = useAuth();
   const set = (k, v) => onChange({ ...value, [k]: v });
   const seg = (k, list) => list.map(([v, label]) => (
     <button key={label} className={value[k] === v ? "on" : ""} onClick={() => set(k, v)}>{label}</button>
@@ -33,6 +37,12 @@ export default function Settings({ value, onChange, onClose }) {
         <Row title="Data di perangkat" desc="Ambil ulang semua data SMV dari server">
           <button onClick={() => clearSmvStore().then(() => location.reload())}>Muat ulang data</button>
         </Row>
+        <Row title="Pasang di HP" desc={note || "Buka dari layar utama seperti aplikasi biasa"}>
+          {installed() ? <span>Sudah terpasang</span> : <button className="on" onClick={() => install().then(setNote)}>Pasang</button>}
+        </Row>
+        <Row title="Nama" desc="Akun yang sedang masuk">{user.name}</Row>
+        <Row title="Email" desc="Dipakai untuk login">{user.email || "—"}</Row>
+        <Row title="Peran" desc="Diatur oleh admin">{user.role.toUpperCase()}</Row>
         <footer>Tersimpan otomatis di perangkat ini<button onClick={onClose}>Selesai</button></footer>
       </div>
     </div>

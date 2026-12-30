@@ -1,3 +1,4 @@
+import "./utils/install";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { applySettings, loadSettings } from "./utils/settings";
 import { StrictMode } from "react";
