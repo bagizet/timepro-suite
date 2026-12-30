@@ -77,6 +77,7 @@ export default function Approvals() {
     document.body.appendChild(a);
     a.click();
     a.remove();
+    if (!failed.length) localStorage.setItem("tp.lastBackup", Date.now());
     setBusy(false);
     if (failed.length) alert(`Backup terunduh, TETAPI koleksi ini gagal dibaca dan tidak ikut:\n${failed.join("\n")}`);
   };

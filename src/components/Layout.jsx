@@ -19,6 +19,7 @@ const MENU = [
   { to: "/report", label: "Report & PDF", roles: ["admin", "ie", "accounting", "production"] },
   { to: "/grid-input", label: "Input SMV Grid", roles: ["admin", "ie"] },
   { to: "/production-config", label: "Shift & Kapasitas", roles: ["admin", "ie"] },
+  { to: "/data-quality", label: "Kualitas Data", roles: ["admin", "ie"] },
   { to: "/revisions", label: "Revisi & Riwayat", roles: ["admin", "ie"] },
   { to: "/project-planning", label: "Project Planning", roles: ["admin", "ie", "ppc", "production"] },
   { to: "/efficiency", label: "Produktivitas & PPH", roles: ["admin", "ie", "production"] },
@@ -42,6 +43,7 @@ const highlightMatch = (text, query) => {
 
 const ICONS = {
   "/": "M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z", "/grid-input": "M3 3h18v18H3zM3 9h18M3 15h18M9 3v18M15 3v18", "/production-config": "M12 3a9 9 0 100 18 9 9 0 000-18zM12 7v5h4",
+  "/data-quality": "M9 12l2 2 4-4M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z",
   "/revisions": "M3 12a9 9 0 109-9 9 9 0 00-7 3M5 2v5h5M12 8v5l3 2",
   "/report": "M6 2h9l5 5v15H6zM9 13h8M9 17h8",
   "/smv": "M4 6c0-4 16-4 16 0s-16 4-16 0v12c0 4 16 4 16 0V6", "/stopwatch": "M12 6a8 8 0 100 16 8 8 0 000-16zM12 10v4M9 2h6",
@@ -157,7 +159,7 @@ export default function Layout() {
     ["Ringkasan", ["/", "/report", "/revisions"]],
     ["Engineering", ["/grid-input", "/smv", "/stopwatch", "/yamazumi", "/bom-hpp"]],
     ["Perencanaan & Produksi", ["/project-planning", "/plan-validator", "/efficiency"]],
-    ["Administrasi", ["/master-data", "/production-config", "/import", "/approvals"]],
+    ["Administrasi", ["/master-data", "/data-quality", "/production-config", "/import", "/approvals"]],
   ];
   return (
     <div className="app">

@@ -22,7 +22,8 @@ service cloud.firestore {
     match /artRevisions/{id} {
       allow read: if active();
       allow create: if active() && role() in ['admin','ie'] && request.resource.data.status == 'Draft';
-      allow update: if active() && role() == 'admin' && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','approvedBy','approvedAt']);
+      allow update: if active() && role() in ['admin','ie'] && resource.data.status == 'Draft' && resource.data.get('byEmail', '') != request.auth.token.email
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','note','approvedBy','approvedAt']);
     }
     match /{col}/{id} {
       allow read: if !(col in ['users','auditLog','artRevisions']) && active();

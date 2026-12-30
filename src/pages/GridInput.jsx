@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { getAll, getWhere, batchUpsert } from "../services/db";
-import { area } from "../utils/revision";
+import { area, splitOp, joinOp } from "../utils/revision";
 
 const round = (n) => Math.round(n * 1000) / 1000;
 const keyOf = (r) => `${r.jenisProduk}|${r.brand}|${r.artikel}|${r.size}|${r.element}`.toUpperCase().replace(/[^A-Z0-9]+/g, "_");
@@ -71,8 +71,12 @@ export default function GridInput() {
     grid.forEach((line, y) => {
       const row = (next[i + y] ||= { element: "", wcId: "", t: {} });
       line.forEach((v, x) => {
-        if (col + x === 0) row.element = v.toUpperCase();
-        else if (sizes[col + x - 1]) row.t[sizes[col + x - 1]] = v.trim().replace(",", ".");
+        const c = col + x;
+        if (c < 2) {
+          const part = splitOp(row.element);
+          part[c] = v.trim().toUpperCase();
+          row.element = joinOp(...part);
+        } else if (sizes[c - 2]) row.t[sizes[c - 2]] = v.trim().replace(",", ".");
       });
     });
     change(next);
@@ -130,14 +134,19 @@ export default function GridInput() {
         <>
           <p>Isi <b>waktu dasar</b> (menit, sebelum allowance). Allowance mengikuti work center. Blok dari Excel bisa langsung ditempel. Sel kosong tidak disimpan dan tidak menghapus data.</p>
           <div className="scroll"><table>
-            <thead><tr><th>Operasi</th><th>Work Center (allowance)</th>{sizes.map((s) => <th key={s}>{s}</th>)}</tr></thead>
+            <thead><tr><th>No</th><th>Operasi</th><th>Work Center</th><th>Allow %</th>{sizes.map((s) => <th key={s}>{s}</th>)}</tr></thead>
             <tbody>{rows.map((r, i) => (
               <tr key={i}>
-                <td><input className="op" value={r.element} readOnly={existing.some((x) => x.element === r.element)} onChange={(e) => edit(i, { element: e.target.value.toUpperCase() })} onPaste={(e) => paste(e, i, 0)} /></td>
+                {[0, 1].map((k) => (
+                  <td key={k}><input className={k ? "op" : "no"} value={splitOp(r.element)[k]} readOnly={existing.some((x) => x.element === r.element)}
+                    onChange={(e) => { const part = splitOp(r.element); part[k] = e.target.value.toUpperCase(); edit(i, { element: joinOp(...part) }); }}
+                    onPaste={(e) => paste(e, i, k)} /></td>
+                ))}
                 <td><select value={r.wcId} onChange={(e) => edit(i, { wcId: e.target.value })}>
-                  <option value="">Pilih…</option>{ref.wcs.map((w) => <option key={w.id} value={w.id}>{w.name} ({w.allowance}%)</option>)}
+                  <option value="">Pilih…</option>{ref.wcs.map((w) => <option key={w.id} value={w.id}>{w.name}</option>)}
                 </select></td>
-                {sizes.map((s, c) => <td key={s}><input className="num" inputMode="decimal" value={r.t[s] ?? ""} onChange={(e) => edit(i, { t: { ...r.t, [s]: e.target.value.replace(",", ".") } })} onPaste={(e) => paste(e, i, c + 1)} /></td>)}
+                <td className="auto">{ref.wcs.find((w) => w.id === r.wcId)?.allowance ?? "—"}</td>
+                {sizes.map((s, c) => <td key={s}><input className="num" inputMode="decimal" value={r.t[s] ?? ""} onChange={(e) => edit(i, { t: { ...r.t, [s]: e.target.value.replace(",", ".") } })} onPaste={(e) => paste(e, i, c + 2)} /></td>)}
               </tr>
             ))}</tbody>
           </table></div>

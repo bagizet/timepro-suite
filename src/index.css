@@ -104,3 +104,6 @@ button:disabled{opacity:.5;cursor:not-allowed}
 td.up{background:#fef3c7}td.down{background:#dcfce7}td s{color:#94a3b8;font-size:.85em}.total td{font-weight:700;border-top:2px solid #94a3b8}
 .scroll input,.scroll select{border:1px solid #e2e8f0;border-radius:6px;padding:4px 6px;background:#fff}.scroll input.num{width:6rem;text-align:right}.scroll input.op{width:17rem}.scroll input[readonly]{background:#f1f5f9}
 .tasks{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px}.tasks button{flex:1;min-width:12rem;text-align:left;background:#fff;border:1px solid #e2e8f0;border-left:4px solid #d97706;border-radius:12px;padding:10px 14px;cursor:pointer}.tasks b{display:block;font-size:1.4rem}
+.scroll input.no{width:4.5rem}.scroll input.op{width:15rem}.scroll td.auto{text-align:center;color:#64748b;background:#f8fafc}
+.scroll td:first-child,.scroll th:first-child{position:static}
+.scroll thead tr:nth-child(2) th{top:2rem}.scroll th.group{text-align:center;border-left:2px solid #cbd5e1}.scroll td.old{color:#64748b;border-left:2px solid #cbd5e1;background:#f8fafc}

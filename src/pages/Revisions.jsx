@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import * as XLSX from "xlsx";
 import { getAll, getWhere, getLog, patchDoc, saveDoc, batchUpsert, removeDoc, invalidate } from "../services/db";
 import RevCompare from "../components/RevCompare";
-import { area, describe, pivot, sortRows } from "../utils/revision";
+import { area, describe, pivot, sortRows, splitOp } from "../utils/revision";
 import { useAuth } from "../context/AuthContext";
 
 const same = (a, b) => String(a || "").toUpperCase() === String(b || "").toUpperCase();
@@ -20,8 +20,8 @@ export default function Revisions() {
 
   const load = async () => {
     invalidate("artRevisions");
-    const [articles, revs, maps, wcs] = await Promise.all(["articles", "artRevisions", "elemMap", "workcenters"].map(getAll));
-    setData({ articles, revs, maps, wcs, log: await getLog(1000) });
+    const [articles, revs, maps, wcs, settings] = await Promise.all(["articles", "artRevisions", "elemMap", "workcenters", "settings"].map(getAll));
+    setData({ articles, revs, maps, wcs, cost: settings.find((x) => x.id === "cost"), log: await getLog(1000) });
     setSmv(name ? await getWhere("smv", "artikel", name) : []);
   };
   useEffect(() => { load().catch((e) => alert(e.message)); }, []);
@@ -41,7 +41,7 @@ export default function Revisions() {
     const no = history.length ? history[0].no + 1 : 0;
     const rows = current.map(({ updatedAt, ...r }) => r);
     await saveDoc("artRevisions", `${name}_${no}`.toUpperCase().replace(/[^A-Z0-9]+/g, "_"),
-      { artikel: name, no, status: "Draft", reason: reason.trim(), by: user.name, at: new Date().toISOString(), rows });
+      { artikel: name, no, status: "Draft", reason: reason.trim(), by: user.name, byEmail: user.email || "", at: new Date().toISOString(), rows });
     setReason("");
   });
 
@@ -59,19 +59,25 @@ export default function Revisions() {
   const approve = (rev) => window.confirm(`Setujui Rev ${rev.no} untuk ${rev.artikel}?`) && run(() =>
     patchDoc("artRevisions", rev.id, { status: "Disetujui", approvedBy: user.name, approvedAt: new Date().toISOString() }));
 
+  const own = (rev) => (rev.byEmail ? rev.byEmail === user.email : rev.by === user.name);
+  const reject = (rev) => {
+    const note = window.prompt("Alasan penolakan:");
+    if (note?.trim()) run(() => patchDoc("artRevisions", rev.id, { status: "Ditolak", note: note.trim(), approvedBy: user.name, approvedAt: new Date().toISOString() }));
+  };
+
   const since = new Date(Date.now() - 30 * 864e5).toISOString();
   const trash = data.log.filter((l) => !l.after && l.before && l.at >= since);
 
-  const info = { artikel: name, maps: data.maps, wcs: data.wcs };
+  const info = { artikel: name, maps: data.maps, wcs: data.wcs, cost: data.cost };
   const excel = (rev) => {
     const sizes = [...new Set(rev.rows.map((r) => r.size))].sort((a, b) => area(a) - area(b));
-    const head = (r) => { const d = describe(r, info); return { Operasi: r.element, "Work Center": d.wc, "Parent Code": d.code }; };
-    const detail = sortRows(rev.rows).map((r) => ({ ...head(r), Ukuran: r.size, Cycle1: r.cycle1, Cycle2: r.cycle2, Cycle3: r.cycle3, Cycle4: r.cycle4, Cycle5: r.cycle5, Rating: r.rating, Allowance: r.allowance, SMV: r.smv }));
-    const matrix = pivot(rev.rows, info).map((r) => ({ Operasi: r.element, "Work Center": r.wc, "Parent Code": r.code, ...Object.fromEntries(sizes.map((z) => [z, r.smv[z] ?? ""])) }));
+    const head = (r) => { const d = describe(r, info); return { No: splitOp(r.element)[0], Operasi: splitOp(r.element)[1], "Work Center": d.wc, "Parent Code": d.code }; };
+    const detail = sortRows(rev.rows).sort((a, b) => area(a.size) - area(b.size)).map((r) => ({ Ukuran: r.size, ...head(r), Cycle1: r.cycle1, Cycle2: r.cycle2, Cycle3: r.cycle3, Cycle4: r.cycle4, Cycle5: r.cycle5, Rating: r.rating, Allowance: r.allowance, SMV: r.smv }));
+    const matrix = pivot(rev.rows, info).map((r) => ({ No: splitOp(r.element)[0], Operasi: splitOp(r.element)[1], "Work Center": r.wc, "Parent Code": r.code, ...Object.fromEntries(sizes.map((z) => [z, r.smv[z] ?? ""])) }));
     const wb = XLSX.utils.book_new();
     for (const [title, rows] of [["Matriks", matrix], ["Detail", detail]]) {
       const ws = XLSX.utils.json_to_sheet(rows);
-      ws["!cols"] = Object.keys(rows[0]).map((k) => ({ wch: k === "Operasi" || k === "Work Center" ? 34 : 14 }));
+      ws["!cols"] = Object.keys(rows[0]).map((k) => ({ wch: k === "Operasi" || k === "Work Center" ? 34 : k === "No" ? 7 : 16 }));
       ws["!autofilter"] = { ref: ws["!ref"] };
       XLSX.utils.book_append_sheet(wb, ws, title);
     }
@@ -97,9 +103,11 @@ export default function Revisions() {
           </div>
           <table><thead><tr><th>Rev</th><th>Tanggal</th><th>Oleh</th><th>Alasan</th><th>Status</th><th>Aksi</th></tr></thead>
             <tbody>{history.map((r, i) => (
-              <tr key={r.id}><td>{String(r.no).padStart(2, "0")}</td><td>{new Date(r.at).toLocaleString("id-ID")}</td><td>{r.by}</td><td>{r.reason}</td><td>{r.status === "Disetujui" ? `Disetujui · ${r.approvedBy}` : "Draft"}</td>
+              <tr key={r.id}><td>{String(r.no).padStart(2, "0")}</td><td>{new Date(r.at).toLocaleString("id-ID")}</td><td>{r.by}</td><td>{r.reason}</td><td>{r.status === "Disetujui" ? `Disetujui · ${r.approvedBy}` : r.status === "Ditolak" ? `Ditolak · ${r.approvedBy}: ${r.note}` : "Draft"}</td>
                 <td>
-                  {r.status !== "Disetujui" && user.role === "admin" && <button disabled={busy} onClick={() => approve(r)}>Setujui</button>}
+                  {r.status === "Draft" && !own(r) && (<>
+                    <button disabled={busy} onClick={() => approve(r)}>Setujui</button>
+                    <button disabled={busy} onClick={() => reject(r)}>Tolak</button></>)}
                   <button onClick={() => setView({ title: `Rev ${r.no} dibanding Rev ${history[i + 1]?.no ?? "—"}`, prev: history[i + 1]?.rows || [], next: r.rows })}>Perubahan</button>
                   <button onClick={() => setView({ title: `Kondisi sekarang dibanding Rev ${r.no}`, prev: r.rows, next: current })}>vs Sekarang</button>
                   <button onClick={() => excel(r)}>Excel</button>

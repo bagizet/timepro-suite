@@ -17,3 +17,7 @@ export const pivot = (rows, info) => {
   });
   return [...out.values()];
 };
+
+// "O-1 - QUILTING" -> ["O-1", "QUILTING"]
+export const splitOp = (element) => String(element || "").match(/^(\S{0,8}) - (.*)$/)?.slice(1) || ["", String(element || "")];
+export const joinOp = (no, name) => (no ? `${no} - ${name}` : name);

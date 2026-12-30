@@ -1,10 +1,18 @@
-import { useState } from "react";
-import { area, pivot } from "../utils/revision";
+import { Fragment, useState } from "react";
+import { area, pivot, splitOp } from "../utils/revision";
 
 const sum = (rows, size) => Math.round(rows.filter((r) => r.size === size).reduce((t, r) => t + (Number(r.smv) || 0), 0) * 1000) / 1000;
-const Cell = ({ a, b }) => (a === b ? <td>{b ?? "—"}</td> : (
-  <td className={Number(b) > Number(a) ? "up" : "down"}><s>{a ?? "—"}</s> <b>{b ?? "—"}</b></td>
-));
+// Biaya labor = menit × rate × (1 + FOH%); rate/FOH work center mengalahkan global
+const money = (rows, size, { wcs, cost }) => Math.round(rows.filter((r) => r.size === size).reduce((t, r) => {
+  const wc = wcs.find((w) => w.id === r.wcId);
+  const rate = Number(wc?.rate) || Number(cost?.rate) || 0, foh = Number(wc?.foh) || Number(cost?.foh) || 0;
+  return t + (Number(r.smv) || 0) * rate * (1 + foh / 100);
+}, 0));
+
+const Pair = ({ a, b }) => {
+  const tone = a === b ? "" : Number(b) > Number(a) ? "up" : "down";
+  return (<><td className="old">{a ?? "—"}</td><td className={tone}>{b ?? "—"}</td></>);
+};
 
 export default function RevCompare({ title, prev, next, info }) {
   const [onlyChanged, setOnly] = useState(true);
@@ -22,16 +30,21 @@ export default function RevCompare({ title, prev, next, info }) {
       </div>
       <div className="scroll">
         <table>
-          <thead><tr><th>Operasi</th><th>Work Center</th><th>Parent Code</th><th>Allowance %</th>{sizes.map((s) => <th key={s}>{s}</th>)}</tr></thead>
+          <thead>
+            <tr><th rowSpan={2}>No</th><th rowSpan={2}>Operasi</th><th rowSpan={2}>Work Center</th><th rowSpan={2}>Parent Code</th>
+              {["Allowance %", ...sizes].map((h) => <th key={h} colSpan={2} className="group">{h}</th>)}</tr>
+            <tr>{["Allowance %", ...sizes].map((h) => <Fragment key={h}><th>Lama</th><th>Baru</th></Fragment>)}</tr>
+          </thead>
           <tbody>
             {list.map((r) => (
               <tr key={r.element}>
-                <td>{r.element}{r.removed ? " (dihapus)" : ""}</td><td>{r.wc}</td><td>{r.code}</td>
-                <Cell a={old.get(r.element)?.allowance} b={r.allowance} />
-                {sizes.map((s) => <Cell key={s} a={old.get(r.element)?.smv[s]} b={r.smv[s]} />)}
+                <td>{splitOp(r.element)[0]}</td><td>{splitOp(r.element)[1]}{r.removed ? " (dihapus)" : ""}</td><td>{r.wc}</td><td>{r.code}</td>
+                <Pair a={old.get(r.element)?.allowance} b={r.allowance} />
+                {sizes.map((s) => <Pair key={s} a={old.get(r.element)?.smv[s]} b={r.smv[s]} />)}
               </tr>
             ))}
-            <tr className="total"><td colSpan={4}>Total SMV (menit)</td>{sizes.map((s) => <Cell key={s} a={sum(prev, s)} b={sum(next, s)} />)}</tr>
+            <tr className="total"><td colSpan={6}>Total SMV (menit)</td>{sizes.map((s) => <Pair key={s} a={sum(prev, s)} b={sum(next, s)} />)}</tr>
+            <tr className="total"><td colSpan={6}>Biaya labor (Rp)</td>{sizes.map((s) => <Pair key={s} a={money(prev, s, info)} b={money(next, s, info)} />)}</tr>
           </tbody>
         </table>
       </div>
