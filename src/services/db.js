@@ -77,7 +77,9 @@ const validate = async (col, items) => {
     if (c && seen.has(c) && seen.get(c) !== id) throw new Error(`Global code ${c} sudah dipakai artikel lain.`);
     seen.set(c, id);
   });
-  const smv = await getAll("smv");
+  const renamed = items.map(({ id, data }) => [all.find((a) => a.id === id), data])
+    .filter(([old, data]) => old && String(old.namaArtikel).toUpperCase() !== String(data.namaArtikel).toUpperCase());
+  const smv = (await Promise.all(renamed.map(([old]) => getWhere("smv", "artikel", old.namaArtikel)))).flat();
   items.forEach(({ id, data }) => {
     const old = all.find((a) => a.id === id);
     const up = (v) => String(v || "").toUpperCase();
@@ -95,10 +97,19 @@ const confirmNew = async (col, datas) => {
 };
 
 const write = async (col, job) => { try { return await job(); } finally { invalidate(col); } };
-const oldMap = async (col) => (LOGGED.includes(col) ? new Map((await getAll(col)).map((r) => [r.id, r])) : new Map());
+const oldMap = async (col, datas) => {
+  if (!LOGGED.includes(col)) return new Map();
+  let rows;
+  if (col === "smv") {
+    const names = [...new Set(datas.map((d) => d.artikel).filter(Boolean))];
+    rows = (await Promise.all(names.map((n) => getWhere("smv", "artikel", n)))).flat();
+  } else rows = await getAll(col);
+  return new Map(rows.map((r) => [r.id, r]));
+};
+const oldOne = async (col, id) => (LOGGED.includes(col) ? (await getDocById(col, id)) || undefined : undefined);
 
 const put = async (col, id, data, merge) => {
-  const before = (await oldMap(col)).get(id);
+  const before = await oldOne(col, id);
   const after = canon(merge ? { ...before, ...data } : data);
   await validate(col, [{ id, data: after }]);
   if (!merge) await confirmNew(col, [after]);
@@ -112,12 +123,12 @@ export const saveDoc = (col, id, data) => put(col, id, data, false);
 export const patchDoc = (col, id, data) => put(col, id, data, true);
 
 export const removeDoc = async (col, id) => {
-  const before = (await oldMap(col)).get(id);
+  const before = await oldOne(col, id);
   if (col === "articles" && before) {
-    const used = (await getAll("smv")).filter((r) => String(r.artikel).toUpperCase() === String(before.namaArtikel).toUpperCase()).length;
+    const used = (await getWhere("smv", "artikel", before.namaArtikel)).length;
     if (used) throw new Error(`Artikel masih punya ${used} data SMV. Hapus SMV-nya dulu.`);
   }
-  if (col === "workcenters" && (await getAll("smv")).some((r) => r.wcId === id)) throw new Error("Work center masih dipakai data SMV.");
+  if (col === "workcenters" && (await getWhere("smv", "wcId", id)).length) throw new Error("Work center masih dipakai data SMV.");
   if (col === "components" && (await getAll("elemMap")).some((m) => m.producesCode === id)) throw new Error("Komponen masih dipakai mapping elemen.");
   if (["articles", "workcenters", "components", "lines"].includes(col) && before) {
     const name = String(before.namaArtikel || before.name || before.code || id);
@@ -132,7 +143,7 @@ export const batchUpsert = async (col, rows, idField = "docId") => {
   const items = rows.map(({ docId, ...rest }) => ({ id: idField === "docId" ? docId : rest[idField], data: canon(rest) }));
   await validate(col, items);
   await confirmNew(col, items.map((i) => i.data));
-  const old = await oldMap(col);
+  const old = await oldMap(col, items.map((i) => i.data));
   const changes = items.map(({ id, data }) => ({ id, before: old.get(id), after: data }))
     .filter((c) => !c.before || stable(c.before) !== stable(c.after));
   if (col === "smv" || col === "articles") {

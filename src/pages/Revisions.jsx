@@ -1,29 +1,28 @@
 import { useEffect, useState } from "react";
 import * as XLSX from "xlsx";
-import { getAll, getLog, patchDoc, saveDoc, batchUpsert, removeDoc, invalidate } from "../services/db";
+import { getAll, getWhere, getLog, patchDoc, saveDoc, batchUpsert, removeDoc, invalidate } from "../services/db";
+import RevCompare from "../components/RevCompare";
+import { area, describe, pivot, sortRows } from "../utils/revision";
 import { useAuth } from "../context/AuthContext";
 
-const keyOf = (r) => `${r.element} · ${r.size}`;
 const same = (a, b) => String(a || "").toUpperCase() === String(b || "").toUpperCase();
-const diff = (prev, next) => {
-  const a = new Map(prev.map((r) => [keyOf(r), r.smv])), b = new Map(next.map((r) => [keyOf(r), r.smv]));
-  return [...new Set([...a.keys(), ...b.keys()])].filter((k) => a.get(k) !== b.get(k)).map((k) => [k, a.get(k) ?? "—", b.get(k) ?? "—"]);
-};
 const label = (d) => d?.element || d?.namaArtikel || d?.name || d?.code || "";
 
 export default function Revisions() {
   const { user } = useAuth();
   const [tab, setTab] = useState("rev");
-  const [data, setData] = useState({ articles: [], smv: [], revs: [], log: [] });
+  const [data, setData] = useState({ articles: [], smv: [], revs: [], log: [], maps: [], wcs: [] });
   const [name, setName] = useState("");
   const [reason, setReason] = useState("");
   const [view, setView] = useState(null);
   const [busy, setBusy] = useState(false);
+  const [smv, setSmv] = useState([]);
 
   const load = async () => {
     invalidate("artRevisions");
-    const [articles, smv, revs] = await Promise.all(["articles", "smv", "artRevisions"].map(getAll));
-    setData({ articles, smv, revs, log: await getLog(1000) });
+    const [articles, revs, maps, wcs] = await Promise.all(["articles", "artRevisions", "elemMap", "workcenters"].map(getAll));
+    setData({ articles, revs, maps, wcs, log: await getLog(1000) });
+    setSmv(name ? await getWhere("smv", "artikel", name) : []);
   };
   useEffect(() => { load().catch((e) => alert(e.message)); }, []);
 
@@ -32,7 +31,8 @@ export default function Revisions() {
     try { await job(); await load(); } catch (e) { alert(e.message); }
     setBusy(false);
   };
-  const current = data.smv.filter((r) => same(r.artikel, name));
+  useEffect(() => { setSmv([]); if (name) getWhere("smv", "artikel", name).then(setSmv).catch((e) => alert(e.message)); }, [name]);
+  const current = smv;
   const history = data.revs.filter((r) => same(r.artikel, name)).sort((a, b) => b.no - a.no);
 
   const release = () => run(async () => {
@@ -62,9 +62,19 @@ export default function Revisions() {
   const since = new Date(Date.now() - 30 * 864e5).toISOString();
   const trash = data.log.filter((l) => !l.after && l.before && l.at >= since);
 
+  const info = { artikel: name, maps: data.maps, wcs: data.wcs };
   const excel = (rev) => {
+    const sizes = [...new Set(rev.rows.map((r) => r.size))].sort((a, b) => area(a) - area(b));
+    const head = (r) => { const d = describe(r, info); return { Operasi: r.element, "Work Center": d.wc, "Parent Code": d.code }; };
+    const detail = sortRows(rev.rows).map((r) => ({ ...head(r), Ukuran: r.size, Cycle1: r.cycle1, Cycle2: r.cycle2, Cycle3: r.cycle3, Cycle4: r.cycle4, Cycle5: r.cycle5, Rating: r.rating, Allowance: r.allowance, SMV: r.smv }));
+    const matrix = pivot(rev.rows, info).map((r) => ({ Operasi: r.element, "Work Center": r.wc, "Parent Code": r.code, ...Object.fromEntries(sizes.map((z) => [z, r.smv[z] ?? ""])) }));
     const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rev.rows.map((r) => ({ Elemen: r.element, Ukuran: r.size, Cycle1: r.cycle1, Cycle2: r.cycle2, Cycle3: r.cycle3, Cycle4: r.cycle4, Cycle5: r.cycle5, Rating: r.rating, Allowance: r.allowance, SMV: r.smv }))), "Revisi");
+    for (const [title, rows] of [["Matriks", matrix], ["Detail", detail]]) {
+      const ws = XLSX.utils.json_to_sheet(rows);
+      ws["!cols"] = Object.keys(rows[0]).map((k) => ({ wch: k === "Operasi" || k === "Work Center" ? 34 : 14 }));
+      ws["!autofilter"] = { ref: ws["!ref"] };
+      XLSX.utils.book_append_sheet(wb, ws, title);
+    }
     XLSX.writeFile(wb, `${rev.artikel}_Rev${String(rev.no).padStart(2, "0")}.xlsx`);
   };
 
@@ -90,15 +100,13 @@ export default function Revisions() {
               <tr key={r.id}><td>{String(r.no).padStart(2, "0")}</td><td>{new Date(r.at).toLocaleString("id-ID")}</td><td>{r.by}</td><td>{r.reason}</td><td>{r.status === "Disetujui" ? `Disetujui · ${r.approvedBy}` : "Draft"}</td>
                 <td>
                   {r.status !== "Disetujui" && user.role === "admin" && <button disabled={busy} onClick={() => approve(r)}>Setujui</button>}
-                  <button onClick={() => setView({ title: `Rev ${r.no} dibanding Rev ${history[i + 1]?.no ?? "—"}`, list: diff(history[i + 1]?.rows || [], r.rows) })}>Perubahan</button>
-                  <button onClick={() => setView({ title: `Kondisi sekarang dibanding Rev ${r.no}`, list: diff(r.rows, current) })}>vs Sekarang</button>
+                  <button onClick={() => setView({ title: `Rev ${r.no} dibanding Rev ${history[i + 1]?.no ?? "—"}`, prev: history[i + 1]?.rows || [], next: r.rows })}>Perubahan</button>
+                  <button onClick={() => setView({ title: `Kondisi sekarang dibanding Rev ${r.no}`, prev: r.rows, next: current })}>vs Sekarang</button>
                   <button onClick={() => excel(r)}>Excel</button>
                   <button disabled={busy} onClick={() => restore(r)}>Pulihkan</button>
                 </td></tr>
             ))}</tbody></table>
-          {view && (<><h3>{view.title}: {view.list.length} perbedaan</h3>
-            <table><thead><tr><th>Elemen · Ukuran</th><th>SMV lama</th><th>SMV baru</th></tr></thead>
-              <tbody>{view.list.map(([k, a, b]) => <tr key={k}><td>{k}</td><td>{a}</td><td>{b}</td></tr>)}</tbody></table></>)}
+          {view && <RevCompare {...view} info={info} />}
         </>
       ) : (
         <table><thead><tr><th>Waktu</th><th>Oleh</th><th>Data</th><th>Aksi</th><th>Nama</th><th>SMV</th><th /></tr></thead>

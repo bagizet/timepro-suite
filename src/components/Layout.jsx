@@ -1,3 +1,4 @@
+import Tasks from "./Tasks";
 import ErrorBoundary from "./ErrorBoundary";
 import Clock from "./Clock";
 import Settings from "./Settings";
@@ -16,6 +17,8 @@ const MENU = [
   { to: "/master-data", label: "Master Data", roles: ["admin", "ie"] },
   { to: "/import", label: "Import CSV", roles: ["admin", "ie"] },
   { to: "/report", label: "Report & PDF", roles: ["admin", "ie", "accounting", "production"] },
+  { to: "/grid-input", label: "Input SMV Grid", roles: ["admin", "ie"] },
+  { to: "/production-config", label: "Shift & Kapasitas", roles: ["admin", "ie"] },
   { to: "/revisions", label: "Revisi & Riwayat", roles: ["admin", "ie"] },
   { to: "/project-planning", label: "Project Planning", roles: ["admin", "ie", "ppc", "production"] },
   { to: "/efficiency", label: "Produktivitas & PPH", roles: ["admin", "ie", "production"] },
@@ -38,7 +41,8 @@ const highlightMatch = (text, query) => {
 };
 
 const ICONS = {
-  "/": "M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z", "/revisions": "M3 12a9 9 0 109-9 9 9 0 00-7 3M5 2v5h5M12 8v5l3 2",
+  "/": "M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z", "/grid-input": "M3 3h18v18H3zM3 9h18M3 15h18M9 3v18M15 3v18", "/production-config": "M12 3a9 9 0 100 18 9 9 0 000-18zM12 7v5h4",
+  "/revisions": "M3 12a9 9 0 109-9 9 9 0 00-7 3M5 2v5h5M12 8v5l3 2",
   "/report": "M6 2h9l5 5v15H6zM9 13h8M9 17h8",
   "/smv": "M4 6c0-4 16-4 16 0s-16 4-16 0v12c0 4 16 4 16 0V6", "/stopwatch": "M12 6a8 8 0 100 16 8 8 0 000-16zM12 10v4M9 2h6",
   "/yamazumi": "M4 21V11M10 21V4M16 21v-7M22 21H2", "/bom-hpp": "M9 3h6v5H9zM3 16h6v5H3zM15 16h6v5h-6zM12 8v4M6 16v-4h12v4",
@@ -151,9 +155,9 @@ export default function Layout() {
 
   const GROUPS = [
     ["Ringkasan", ["/", "/report", "/revisions"]],
-    ["Engineering", ["/smv", "/stopwatch", "/yamazumi", "/bom-hpp"]],
+    ["Engineering", ["/grid-input", "/smv", "/stopwatch", "/yamazumi", "/bom-hpp"]],
     ["Perencanaan & Produksi", ["/project-planning", "/plan-validator", "/efficiency"]],
-    ["Administrasi", ["/master-data", "/import", "/approvals"]],
+    ["Administrasi", ["/master-data", "/production-config", "/import", "/approvals"]],
   ];
   return (
     <div className="app">
@@ -193,7 +197,7 @@ export default function Layout() {
           <div className="who"><b>{user.name}</b><em>{user.role}</em></div>
           <button className="gear" onClick={() => setShowSettings(true)}>⚙ Pengaturan</button>
         </header>
-        <div className="content"><ErrorBoundary key={location.pathname}><Suspense fallback={<p>Memuat…</p>}><Outlet /></Suspense></ErrorBoundary></div>
+        <div className="content"><ErrorBoundary key={location.pathname}>{location.pathname === "/" && ["admin", "ie"].includes(user.role) && <Tasks />}<Suspense fallback={<p>Memuat…</p>}><Outlet /></Suspense></ErrorBoundary></div>
       </main>
       {showSettings && <Settings value={prefs} onChange={updatePrefs} onClose={() => setShowSettings(false)} />}
       {showSearch && (

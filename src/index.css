@@ -99,3 +99,8 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .panel td button{margin-right:6px;padding:3px 9px;border:1px solid #cbd5e1;border-radius:6px;cursor:pointer}
 .bar{display:flex;flex-wrap:wrap;gap:8px}.bar select,.bar input{border:1px solid #cbd5e1;border-radius:8px;padding:8px 10px;min-width:16rem}
 .btn{background:var(--accent);color:#fff;border-radius:8px;padding:8px 18px;cursor:pointer}
+.scroll{overflow:auto;max-height:65vh}.scroll th{position:sticky;top:0;background:#f1f5f9}.scroll td{white-space:nowrap}
+.scroll td:first-child,.scroll th:first-child{position:sticky;left:0;background:#fff}.scroll th:first-child{background:#f1f5f9;z-index:2}
+td.up{background:#fef3c7}td.down{background:#dcfce7}td s{color:#94a3b8;font-size:.85em}.total td{font-weight:700;border-top:2px solid #94a3b8}
+.scroll input,.scroll select{border:1px solid #e2e8f0;border-radius:6px;padding:4px 6px;background:#fff}.scroll input.num{width:6rem;text-align:right}.scroll input.op{width:17rem}.scroll input[readonly]{background:#f1f5f9}
+.tasks{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px}.tasks button{flex:1;min-width:12rem;text-align:left;background:#fff;border:1px solid #e2e8f0;border-left:4px solid #d97706;border-radius:12px;padding:10px 14px;cursor:pointer}.tasks b{display:block;font-size:1.4rem}
