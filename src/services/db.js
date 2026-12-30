@@ -72,6 +72,8 @@ const validate = async (col, items) => {
   const seen = new Map(all.map((a) => [code(a), a.id]));
   items.forEach(({ id, data }) => {
     const c = code(data);
+    const old = all.find((x) => x.id === id);
+    if (old && code(old) === c) return; // dobel warisan tidak menghalangi edit
     if (c && seen.has(c) && seen.get(c) !== id) throw new Error(`Global code ${c} sudah dipakai artikel lain.`);
     seen.set(c, id);
   });
